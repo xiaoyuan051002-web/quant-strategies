@@ -1,0 +1,82 @@
+# ============================================================
+# CTA 趋势跟踪交易机器人 - 配置文件
+# Strategy: Multi-Timeframe CTA Trend Following
+# Asset: BTC/USDT
+# ============================================================
+
+exchange:
+  name: binance          # 交易所: binance, okx, bybit
+  testnet: true          # 是否使用测试网
+
+trading:
+  symbol: BTC/USDT       # 交易对
+  timeframe: 1d          # K线周期: 1m,5m,15m,1h,4h,1d
+  capital: 10000         # 初始资金 (USDT)
+  max_positions: 1       # 最大同时持仓数
+  compound: true         # 是否复利
+  max_leverage: 10       # 最大杠杆倍数
+  allow_short: true      # 允许做空
+
+# CTA 策略参数
+strategy:
+  name: MultiTF_CTA      # 策略名称
+
+  # === 多时间框架趋势信号 (Ensemble) ===
+  trend_signals:
+    # 快速信号: Donchian Channel 突破
+    donchian_fast:
+      period: 10              # 优化后: 更短周期捕捉快速趋势 (原20)
+      weight: 0.30
+
+    # 中速信号: EMA 交叉
+    ema_crossover:
+      fast_period: 20
+      slow_period: 80         # 优化后: 更长周期确认趋势 (原50)
+      weight: 0.35
+
+    # 慢速信号: Donchian Channel 突破
+    donchian_slow:
+      period: 50
+      weight: 0.35
+
+  # === 市场状态过滤器 ===
+  regime_filter:
+    adx_period: 14       # ADX 计算周期
+    adx_trend_threshold: 25    # ADX > 25 为趋势市场
+    adx_weak_threshold: 20     # ADX > 20 为弱趋势(半仓)
+    # ADX < 20 为震荡市场(空仓)
+
+  # === 波动率目标仓位管理 ===
+  volatility:
+    atr_period: 14       # ATR 计算周期
+    atr_stop_mult: 1.5   # 优化后: 更紧止损 (原2.0)
+    risk_per_trade: 0.02 # 每笔交易风险 (2% of capital)
+
+  # === 出场规则 ===
+  exit:
+    # Chandelier Exit 吊灯止损
+    chandelier_atr_mult: 2.0   # 优化后: 更紧追踪止损 (原3.0)
+    # 信号反转出场
+    signal_reversal: true
+    # ADX 出场
+    adx_exit_threshold: 20     # ADX < 20 强制平仓
+
+  # === 过滤器 ===
+  filters:
+    min_volume_btc: 100        # 最小24h交易量 (BTC)
+    enable_market_cap_filter: false
+
+# 日志与通知
+logging:
+  level: INFO
+  file: user_data/logs/bot.log
+  max_size: 10MB
+  retention: 7 days
+
+# 回测参数
+backtest:
+  start_date: "2022-01-01"
+  end_date: "2025-12-31"
+  initial_capital: 10000
+  commission: 0.001        # 0.1% 手续费
+  slippage: 0.0005         # 0.05% 滑点

@@ -4,11 +4,11 @@
 
 ## 系统一览
 
-| 项目 | 位置 | 策略类型 | 交易所 | 特点 |
-|------|------|----------|--------|------|
-| [Freqtrade CTA 交易系统](Freqtrade%20CTA%20交易系统.md) | `D:\freqbot\` | CTA 趋势跟踪 | Binance | 学术优化、多空+杠杆 |
-| [HFT Market Maker - OKX](HFT%20Market%20Maker%20-%20OKX.md) | `D:\HTF-OKX\hft_maker\` | A-S 高频做市 | OKX 现货 | 五层异步架构 |
-| [OKX_bot 分钟级做市系统](OKX_bot%20分钟级做市系统.md) | `D:\OKX_bot\` | A-S 做市 + RL | OKX 合约 | DDQN 强化学习 |
+| 项目 | 策略文档 | 源码 | 策略类型 | 交易所 |
+|------|----------|------|----------|--------|
+| Freqtrade CTA | [01-CTA](01-Freqtrade-CTA-Trend-Following.md) | `freqtrade-cta/` | CTA 趋势跟踪 | Binance |
+| HFT Market Maker | [02-HFT](02-HFT-Market-Maker-OKX.md) | `hft-market-maker/` | A-S 高频做市 | OKX 现货 |
+| OKX_bot | [03-RL](03-OKX-bot-Market-Making-RL.md) | `okx-bot/` | A-S 做市 + RL | OKX 合约 |
 
 ## 策略对比
 
@@ -21,46 +21,30 @@
 | **风控** | ATR止损 + ADX过滤 | 三层防御体系 | Sortino + 日亏损熔断 |
 | **模式** | 回测/仿真/实盘 | 模拟/实盘 | 模拟盘 |
 
-## 共享资源
+## 源码结构
 
-| 资源 | 位置 |
-|------|------|
-| Freqtrade 框架 | `D:\Freqtrade\` |
-| 研报库 (95篇) | `D:\OKX_bot\研报\` |
-| Binance 客户端 | `D:\Binance\Binance.exe` |
-| MT5 平台 | `D:\MT5\terminal64.exe` |
-
-## 数据文件
-
-| 数据 | 位置 | 粒度 |
-|------|------|------|
-| BTC/USDT 日线 | `D:\freqbot\user_data\data\BTC_USDT_1d.parquet` | 1d |
-| BTC/USDT 1h (2026) | `D:\freqbot\user_data\data\BTC_USDT_1h_2026.parquet` | 1h |
-| BTC-USDT OKX 1m (90天+) | `D:\OKX_bot\data\ohlcv_1m_*.parquet` | 1m |
-| BTC-USDT 合成数据 | `D:\HTF-OKX\hft_maker\data\BTC-USDT_synth_*.npz` | 1H/5H/1W |
-
-## 虚拟环境
-
-| 项目 | venv 路径 |
-|------|-----------|
-| Freqtrade Bot | `D:\freqbot\.venv\` |
-| Freqtrade TG Bot | `D:\freqbot\TGbot\venv\` |
-| OKX_bot | `D:\OKX_bot\venv\` |
-
----
-
-## 快速启动
-
-```bash
-# Freqtrade CTA 回测
-D:\freqbot\.venv\Scripts\activate && python main.py -m backtest
-
-# HFT Market Maker (模拟盘)
-python D:\HTF-OKX\hft_maker\main.py
-
-# OKX_bot 实盘做市
-D:\OKX_bot\venv\Scripts\activate && python main.py live
-
-# TG Bot 远程控制
-D:\freqbot\TGbot\venv\Scripts\activate && python bot.py
 ```
+quant-strategies/
+├── freqtrade-cta/          # CTA 趋势跟踪策略
+│   ├── strategy/           # cta_strategy.py, cta_enhanced.py
+│   ├── core/               # indicators.py, risk_manager.py
+│   ├── TGbot/              # Telegram 远程控制
+│   └── config.yaml
+├── hft-market-maker/       # A-S 高频做市系统
+│   ├── agents/             # 五层异步 Agent
+│   ├── core/               # avellaneda_stoikov.py, bus.py
+│   ├── backtest/           # 回测引擎
+│   └── ui/                 # Streamlit Dashboard
+└── okx-bot/                # RL 做市系统
+    ├── models/             # rl_env.py, rl_train.py (DDQN)
+    ├── backtest/           # strategy_as.py
+    ├── live/               # executor.py, risk_manager.py
+    └── config.py
+```
+
+## 注意事项
+
+- `.env` 文件已排除，需自行创建并填入 API Key
+- 模型权重文件 (`.pth`) 已排除
+- 历史数据文件 (`.parquet`) 已排除
+- 各项目需自行 `pip install -r requirements.txt` 并创建虚拟环境

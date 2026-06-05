@@ -1,0 +1,11 @@
+python-okx
+websockets
+numpy
+pytest
+pytest-asyncio
+streamlit
+plotly
+pandas
+fastapi
+uvicorn
+requests

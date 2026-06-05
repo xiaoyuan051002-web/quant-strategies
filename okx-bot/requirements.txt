@@ -1,0 +1,11 @@
+# OKX_bot 依赖 — 分钟级做市系统
+ccxt>=4.4.0
+python-dotenv>=1.0.0
+numpy>=1.26.0
+pandas>=2.2.0
+pyarrow>=15.0.0
+duckdb>=1.0.0
+requests>=2.31.0
+websockets>=12.0
+orjson>=3.9.0
+loguru>=0.7.0
